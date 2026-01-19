@@ -1,0 +1,40 @@
+import Foundation
+
+class UnusedAppScanner: Scanner {
+    let category: CleanerCategory = .unusedApps
+    
+    func scan() async throws -> [CleanableItem] {
+        var items: [CleanableItem] = []
+        let appsURL = URL(fileURLWithPath: "/Applications")
+        
+        let enumerator = FileManager.default.enumerator(
+            at: appsURL,
+            includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey],
+            options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]
+        )
+        
+        let now = Date()
+        let calendar = Calendar.current
+        
+        while let fileURL = enumerator?.nextObject() as? URL {
+            if fileURL.pathExtension == "app" {
+                let resourceValues = try fileURL.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+                if let modDate = resourceValues.contentModificationDate {
+                    let components = calendar.dateComponents([.month], from: modDate, to: now)
+                    if let months = components.month, months >= 3 { // Unused for 3 months
+                        let size = getDirectorySize(fileURL)
+                        items.append(CleanableItem(
+                            name: fileURL.lastPathComponent,
+                            path: fileURL,
+                            size: size,
+                            category: .unusedApps,
+                            isCloudOnly: false
+                        ))
+                    }
+                }
+            }
+        }
+        
+        return items
+    }
+}
