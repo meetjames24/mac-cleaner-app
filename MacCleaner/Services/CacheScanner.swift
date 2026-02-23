@@ -14,7 +14,7 @@ class CacheScanner: Scanner {
     ]
     
     func scan() async throws -> [CleanableItem] {
-        print("CacheScanner: Starting balanced scan...")
+        print("CacheScanner: Starting fast scan...")
         var items: [CleanableItem] = []
         let cachePaths = [
             FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first,
@@ -28,52 +28,48 @@ class CacheScanner: Scanner {
             print("CacheScanner: Enumerating \(path.path)")
             let enumerator = FileManager.default.enumerator(
                 at: path,
-                includingPropertiesForKeys: [.fileSizeKey, .isDirectoryKey, .contentModificationDateKey],
+                includingPropertiesForKeys: [.isDirectoryKey, .contentModificationDateKey, .totalFileAllocatedSizeKey],
                 options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]
             )
             
             while let fileURL = enumerator?.nextObject() as? URL {
-                let folderName = fileURL.lastPathComponent
-                
-                // 1. Check Whitelist
-                if whitelist.contains(folderName) {
-                    print("CacheScanner: Skipping critical system folder: \(folderName)")
-                    continue
-                }
-                
-                let resourceValues = try? fileURL.resourceValues(forKeys: [.fileSizeKey, .isDirectoryKey, .contentModificationDateKey])
-                
-                // 2. Check Age (24-hour safety rule)
-                if let modDate = resourceValues?.contentModificationDate, modDate > twentyFourHoursAgo {
-                    print("CacheScanner: Skipping active cache: \(folderName) (Modified: \(modDate))")
-                    continue
-                }
-                
-                let isDirectory = resourceValues?.isDirectory ?? false
-                let size: Int64
-                let isCloudOnly: Bool
-                
-                if isDirectory {
-                    size = getDirectorySize(fileURL)
-                    isCloudOnly = false
-                } else {
-                    let info = getFileOnDiskInfo(fileURL)
-                    size = info.size
-                    isCloudOnly = info.isCloudOnly
-                }
-                
-                if size > 0 || isCloudOnly {
-                    items.append(CleanableItem(
-                        name: folderName,
-                        path: fileURL,
-                        size: size,
-                        category: .cache,
-                        isCloudOnly: isCloudOnly
-                    ))
+                autoreleasepool {
+                    let folderName = fileURL.lastPathComponent
+                    
+                    // 1. Check Whitelist
+                    if whitelist.contains(folderName) {
+                        return
+                    }
+                    
+                    let resourceValues = try? fileURL.resourceValues(forKeys: [.isDirectoryKey, .contentModificationDateKey, .totalFileAllocatedSizeKey])
+                    
+                    // 2. Check Age (24-hour safety rule)
+                    if let modDate = resourceValues?.contentModificationDate, modDate > twentyFourHoursAgo {
+                        return
+                    }
+                    
+                    let isDirectory = resourceValues?.isDirectory ?? false
+                    let size: Int64
+                    
+                    if isDirectory {
+                        size = getDirectorySizeVeryFast(fileURL)
+                    } else {
+                        size = Int64(resourceValues?.totalFileAllocatedSize ?? 0)
+                    }
+                    
+                    if size > 0 {
+                        items.append(CleanableItem(
+                            name: folderName,
+                            path: fileURL,
+                            size: size,
+                            category: .cache,
+                            isCloudOnly: false
+                        ))
+                    }
                 }
             }
         }
-        print("CacheScanner: Finished scan, found \(items.count) safe items")
+        print("CacheScanner: Finished scan, found \(items.count) items")
         return items
     }
 }

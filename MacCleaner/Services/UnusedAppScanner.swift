@@ -22,7 +22,7 @@ class UnusedAppScanner: Scanner {
                 if let modDate = resourceValues.contentModificationDate {
                     let components = calendar.dateComponents([.month], from: modDate, to: now)
                     if let months = components.month, months >= 3 { // Unused for 3 months
-                        let size = getDirectorySize(fileURL)
+                        let (size, _) = getDirectorySizeFast(fileURL, maxFiles: 5000, timeoutSeconds: 1.0)
                         items.append(CleanableItem(
                             name: fileURL.lastPathComponent,
                             path: fileURL,

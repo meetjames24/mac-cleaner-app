@@ -16,7 +16,7 @@ class BrowserScanner: Scanner {
         for (browser, relativePath) in browserCachePaths {
             let path = homeDir.appendingPathComponent(relativePath)
             if FileManager.default.fileExists(atPath: path.path) {
-                let size = getDirectorySize(path)
+                let size = getDirectorySizeVeryFast(path)
                 items.append(CleanableItem(
                     name: "\(browser) Cache",
                     path: path,

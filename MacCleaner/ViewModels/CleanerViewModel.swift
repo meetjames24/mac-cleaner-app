@@ -79,36 +79,48 @@ class CleanerViewModel: ObservableObject {
         selectedIDs.removeAll()
         selectedSizes.removeAll()
         
-        let totalScanners = Double(scanners.count)
+        let scannersToRun = scanners
+        let totalScanners = Double(scannersToRun.count)
         var completedCount = 0.0
         
-        // Move scanning to background thread to prevent UI stalling
-        for scanner in scanners {
-            currentScanningCategory = scanner.category
-            
-            print("Starting scan for: \(scanner.category.rawValue)")
-            
-            do {
-                // Use Task.detached to ensure this runs on a background thread
-                let items = try await Task.detached(priority: .userInitiated) {
-                    try await scanner.scan()
-                }.value
-                
-                let result = ScanResult(category: scanner.category, items: items)
-                scanResults[scanner.category] = result
-                
-                // Pre-select all by default efficiently
-                selectedIDs[scanner.category] = Set(items.map { $0.id })
-                selectedSizes[scanner.category] = result.totalSize
-                
-                print("Completed scan for: \(scanner.category.rawValue) - found \(items.count) items")
-            } catch {
-                print("Error scanning \(scanner.category): \(error)")
+        // Run all scanners in parallel using TaskGroup
+        await withTaskGroup(of: (CleanerCategory, [CleanableItem], Set<UUID>, Int64)?.self) { group in
+            for scanner in scannersToRun {
+                group.addTask(priority: .userInitiated) {
+                    do {
+                        let items = try await scanner.scan()
+                        let ids = Set(items.map { $0.id })
+                        let totalSize = items.reduce(0) { $0 + $1.size }
+                        return (scanner.category, items, ids, totalSize)
+                    } catch {
+                        print("Error scanning \(scanner.category): \(error)")
+                        return nil
+                    }
+                }
             }
             
-            completedCount += 1.0
-            withAnimation(.easeInOut) {
-                scanProgress = completedCount / totalScanners
+            // Collect results as they complete
+            for await result in group {
+                if let (category, items, ids, totalSize) = result {
+                    let scanResult = ScanResult(category: category, items: items)
+                    
+                    completedCount += 1.0
+                    let newProgress = completedCount / totalScanners
+                    
+                    // Update progress and results on the main actor
+                    // We use Task { @MainActor in ... } to ensure we don't block the collection loop
+                    // if the UI is busy.
+                    Task { @MainActor in
+                        withAnimation(.easeInOut) {
+                            self.scanProgress = newProgress
+                            self.scanResults[category] = scanResult
+                            self.selectedIDs[category] = ids
+                            self.selectedSizes[category] = totalSize
+                        }
+                    }
+                    
+                    print("Completed scan for: \(category.rawValue) - found \(items.count) items")
+                }
             }
         }
         
@@ -135,9 +147,8 @@ class CleanerViewModel: ObservableObject {
                         try await scanner.delete(items: itemsToClean)
                         cleanedAmount += sizeToClean
                         
-                        var updatedResult = result
-                        updatedResult.items.removeAll { selectedIDsForCat.contains($0.id) }
-                        scanResults[cat] = updatedResult
+                        let remainingItems = result.items.filter { !selectedIDsForCat.contains($0.id) }
+                        scanResults[cat] = result.withItems(remainingItems)
                         
                         // Reset selections for this category
                         selectedIDs[cat] = []

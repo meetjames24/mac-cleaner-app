@@ -213,29 +213,35 @@ struct ScanResultsView: View {
     @EnvironmentObject var viewModel: CleanerViewModel
     let category: CleanerCategory
     
-    var items: [CleanableItem] {
-        viewModel.scanResults[category]?.items ?? []
-    }
-    
-    var selectedItems: Set<UUID> {
-        viewModel.selectedIDs[category] ?? []
-    }
-    
-    var selectedSize: Int64 {
-        viewModel.selectedSizes[category] ?? 0
-    }
+    // Pagination state
+    @State private var displayLimit: Int = 100
+    private let pageSize: Int = 100
     
     var body: some View {
-        ZStack {
+        // Cache lookups once per body evaluation
+        let result = viewModel.scanResults[category]
+        let itemCount = result?.items.count ?? 0
+        let totalSize = result?.totalSize ?? 0
+        let selectedIDs = viewModel.selectedIDs[category] ?? []
+        let selectedSize = viewModel.selectedSizes[category] ?? 0
+        
+        // Compute displayed items efficiently
+        let displayedItems: [CleanableItem] = {
+            guard let items = result?.items else { return [] }
+            return Array(items.prefix(displayLimit))
+        }()
+        let hasMoreItems = itemCount > displayLimit
+        
+        return ZStack {
             VStack(spacing: 0) {
-                if let result = viewModel.scanResults[category], !result.items.isEmpty {
+                if let result = result, !result.items.isEmpty {
                     ScrollView {
                         VStack(spacing: 16) {
                             CategoryHeader(
                                 category: category,
-                                totalSize: result.totalSize,
-                                itemCount: result.items.count,
-                                allSelected: selectedItems.count == result.items.count,
+                                totalSize: totalSize,
+                                itemCount: itemCount,
+                                allSelected: selectedIDs.count == itemCount,
                                 onToggleAll: {
                                     viewModel.toggleAll(for: category)
                                 }
@@ -243,20 +249,39 @@ struct ScanResultsView: View {
                             
                             VStack(spacing: 4) {
                                 LazyVStack(spacing: 0) {
-                                    ForEach(result.items) { item in
+                                    ForEach(displayedItems) { item in
                                         CleanableItemRow(
                                             item: item,
-                                            isSelected: selectedItems.contains(item.id),
+                                            isSelected: selectedIDs.contains(item.id),
                                             onToggle: {
                                                 viewModel.toggleSelection(for: item)
                                             }
                                         )
                                         
-                                        if item.id != result.items.last?.id {
+                                        if item.id != displayedItems.last?.id {
                                             Divider()
                                                 .padding(.leading, 72)
                                                 .opacity(0.3)
                                         }
+                                    }
+                                    
+                                    // Load more button
+                                    if hasMoreItems {
+                                        Button(action: {
+                                            withAnimation {
+                                                displayLimit += pageSize
+                                            }
+                                        }) {
+                                            HStack(spacing: 8) {
+                                                Image(systemName: "arrow.down.circle")
+                                                Text("Show \(min(pageSize, itemCount - displayLimit)) more (\(itemCount - displayLimit) remaining)")
+                                            }
+                                            .font(.system(size: 13, weight: .medium))
+                                            .foregroundColor(.blue)
+                                            .padding(.vertical, 16)
+                                            .frame(maxWidth: .infinity)
+                                        }
+                                        .buttonStyle(.plain)
                                     }
                                 }
                             }
@@ -270,10 +295,10 @@ struct ScanResultsView: View {
                     }
                     
                     // Bottom action bar
-                    if !selectedItems.isEmpty {
+                    if !selectedIDs.isEmpty {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(selectedItems.count) items selected")
+                                Text("\(selectedIDs.count) items selected")
                                     .font(.system(size: 13, weight: .medium))
                                 Text(FileSizeFormatter.format(selectedSize))
                                     .font(.system(size: 15, weight: .bold, design: .rounded))

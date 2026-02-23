@@ -1,16 +1,18 @@
 import SwiftUI
 
 struct DiskUsageBar: View {
-    let totalSize: Int64
-    let usedSize: Int64
+    @State private var totalSize: Int64 = 500 * 1024 * 1024 * 1024 // Default
+    @State private var usedSize: Int64 = 0
     let cleanableSize: Int64
     
     var usedPercentage: CGFloat {
-        CGFloat(Double(usedSize - cleanableSize) / Double(totalSize))
+        guard totalSize > 0 else { return 0 }
+        return CGFloat(Double(usedSize - cleanableSize) / Double(totalSize))
     }
     
     var cleanablePercentage: CGFloat {
-        CGFloat(Double(cleanableSize) / Double(totalSize))
+        guard totalSize > 0 else { return 0 }
+        return CGFloat(Double(cleanableSize) / Double(totalSize))
     }
     
     var body: some View {
@@ -72,6 +74,24 @@ struct DiskUsageBar: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(.ultraThinMaterial)
         )
+        .onAppear {
+            updateDiskInfo()
+        }
+    }
+    
+    private func updateDiskInfo() {
+        let fileManager = FileManager.default
+        let path = "/"
+        do {
+            let attributes = try fileManager.attributesOfFileSystem(forPath: path)
+            if let total = attributes[.systemSize] as? Int64,
+               let free = attributes[.systemFreeSize] as? Int64 {
+                self.totalSize = total
+                self.usedSize = total - free
+            }
+        } catch {
+            print("Error getting disk info: \(error) at path \(path)")
+        }
     }
 }
 
@@ -180,7 +200,7 @@ struct HeroSection: View {
                                     )
                             )
                             .scaleEffect(numberScale)
-                            .onChange(of: size) { _ in
+                            .onChange(of: size) { newValue in
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                                     numberScale = 1.05
                                 }
@@ -332,8 +352,6 @@ struct DashboardView: View {
                     
                     // Disk usage bar
                     DiskUsageBar(
-                        totalSize: 500 * 1024 * 1024 * 1024,
-                        usedSize: 350 * 1024 * 1024 * 1024,
                         cleanableSize: viewModel.totalCleanableSize
                     )
                     .frame(maxWidth: 600)

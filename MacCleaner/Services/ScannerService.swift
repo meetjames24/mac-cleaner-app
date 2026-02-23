@@ -32,24 +32,38 @@ extension Scanner {
         }
     }
     
-    func getDirectorySize(_ url: URL) -> Int64 {
-        print("Checking directory size: \(url.path)")
+    /// Fast directory size with file count limit and timeout to prevent hangs
+    /// Returns (size, isEstimate) - isEstimate is true if we hit limits
+    func getDirectorySizeFast(_ url: URL, maxFiles: Int = 5000, timeoutSeconds: Double = 2.0) -> (size: Int64, isEstimate: Bool) {
+        let startTime = Date()
         
         let enumerator = FileManager.default.enumerator(
             at: url,
-            includingPropertiesForKeys: [.fileSizeKey, .totalFileAllocatedSizeKey, .isDirectoryKey, .ubiquitousItemDownloadingStatusKey],
+            includingPropertiesForKeys: [.totalFileAllocatedSizeKey, .isDirectoryKey, .ubiquitousItemDownloadingStatusKey],
             options: [.skipsHiddenFiles]
         )
         
         guard let enumerator = enumerator else {
-            print("Access denied to: \(url.path)")
-            return 0
+            return (0, false)
         }
         
         var total: Int64 = 0
         var count = 0
+        var hitLimit = false
         
         while let fileURL = enumerator.nextObject() as? URL {
+            // Check timeout every 100 files
+            if count % 100 == 0 && Date().timeIntervalSince(startTime) > timeoutSeconds {
+                hitLimit = true
+                break
+            }
+            
+            // Check file count limit
+            if count >= maxFiles {
+                hitLimit = true
+                break
+            }
+            
             autoreleasepool {
                 let resourceValues = try? fileURL.resourceValues(forKeys: [.totalFileAllocatedSizeKey, .isDirectoryKey, .ubiquitousItemDownloadingStatusKey])
                 
@@ -57,7 +71,6 @@ extension Scanner {
                     return
                 }
                 
-                // If it's an evicted iCloud file, it's taking up practically 0 bytes on disk
                 if let status = resourceValues?.ubiquitousItemDownloadingStatus, status == .notDownloaded {
                     return
                 }
@@ -65,14 +78,23 @@ extension Scanner {
                 total += Int64(resourceValues?.totalFileAllocatedSize ?? 0)
                 count += 1
             }
-            
-            if count % 1000 == 0 {
-                print("... still scanning \(url.lastPathComponent): \(count) files found...")
-            }
         }
         
-        print("Finished scanning \(url.lastPathComponent): \(total) bytes in \(count) files")
-        return total
+        // If we hit limits, extrapolate (rough estimate)
+        if hitLimit && count > 0 {
+            // We can't know total files, but we sampled `count` files
+            // Just return what we have - it's better than hanging
+            print("getDirectorySizeFast: Hit limit for \(url.lastPathComponent) after \(count) files, size so far: \(total)")
+        }
+        
+        return (total, hitLimit)
+    }
+    
+    /// Extremely fast directory size for initial scans to prevent hangs
+    func getDirectorySizeVeryFast(_ url: URL) -> Int64 {
+        // Only sample the first 100 items or 100ms
+        let (size, _) = getDirectorySizeFast(url, maxFiles: 100, timeoutSeconds: 0.1)
+        return size
     }
     
     func getFileOnDiskInfo(_ url: URL) -> (size: Int64, isCloudOnly: Bool) {

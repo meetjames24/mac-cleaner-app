@@ -48,7 +48,16 @@ enum CleanerCategory: String, CaseIterable, Identifiable {
 struct ScanResult {
     let category: CleanerCategory
     var items: [CleanableItem]
-    var totalSize: Int64 {
-        items.reduce(0) { $0 + $1.size }
+    let totalSize: Int64
+    
+    init(category: CleanerCategory, items: [CleanableItem]) {
+        self.category = category
+        self.items = items
+        self.totalSize = items.reduce(0) { $0 + $1.size }
+    }
+    
+    /// Create a new ScanResult with updated items (recalculates totalSize)
+    func withItems(_ newItems: [CleanableItem]) -> ScanResult {
+        return ScanResult(category: category, items: newItems)
     }
 }

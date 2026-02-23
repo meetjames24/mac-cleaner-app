@@ -20,32 +20,34 @@ class DownloadsScanner: Scanner {
         )
         
         while let fileURL = enumerator?.nextObject() as? URL {
-            let resourceValues = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey, .isDirectoryKey])
-            if let modDate = resourceValues?.contentModificationDate {
-                
-                let components = calendar.dateComponents([.day], from: modDate, to: now)
-                if let days = components.day, days >= daysThreshold {
-                    let isDirectory = resourceValues?.isDirectory ?? false
-                    let size: Int64
-                    let isCloudOnly: Bool
+            autoreleasepool {
+                let resourceValues = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey, .isDirectoryKey])
+                if let modDate = resourceValues?.contentModificationDate {
                     
-                    if isDirectory {
-                        size = getDirectorySize(fileURL)
-                        isCloudOnly = false // Directories themselves aren't usually "evicted" in the same way
-                    } else {
-                        let info = getFileOnDiskInfo(fileURL)
-                        size = info.size
-                        isCloudOnly = info.isCloudOnly
-                    }
-                    
-                    if size > 0 || isCloudOnly {
-                        items.append(CleanableItem(
-                            name: fileURL.lastPathComponent,
-                            path: fileURL,
-                            size: size,
-                            category: .downloads,
-                            isCloudOnly: isCloudOnly
-                        ))
+                    let components = calendar.dateComponents([.day], from: modDate, to: now)
+                    if let days = components.day, days >= daysThreshold {
+                        let isDirectory = resourceValues?.isDirectory ?? false
+                        let size: Int64
+                        let isCloudOnly: Bool
+                        
+                        if isDirectory {
+                            size = getDirectorySizeVeryFast(fileURL)
+                            isCloudOnly = false
+                        } else {
+                            let info = getFileOnDiskInfo(fileURL)
+                            size = info.size
+                            isCloudOnly = info.isCloudOnly
+                        }
+                        
+                        if size > 0 || isCloudOnly {
+                            items.append(CleanableItem(
+                                name: fileURL.lastPathComponent,
+                                path: fileURL,
+                                size: size,
+                                category: .downloads,
+                                isCloudOnly: isCloudOnly
+                            ))
+                        }
                     }
                 }
             }

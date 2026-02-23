@@ -23,20 +23,22 @@ class LargeFileScanner: Scanner {
             )
             
             while let fileURL = enumerator?.nextObject() as? URL {
-                let resourceValues = try? fileURL.resourceValues(forKeys: [.isDirectoryKey])
-                if let isDir = resourceValues?.isDirectory, isDir {
-                    continue
-                }
-                
-                let info = getFileOnDiskInfo(fileURL)
-                if info.size >= sizeThreshold {
-                    items.append(CleanableItem(
-                        name: fileURL.lastPathComponent,
-                        path: fileURL,
-                        size: info.size,
-                        category: .largeFiles,
-                        isCloudOnly: info.isCloudOnly
-                    ))
+                autoreleasepool {
+                    let resourceValues = try? fileURL.resourceValues(forKeys: [.isDirectoryKey])
+                    if let isDir = resourceValues?.isDirectory, isDir {
+                        return
+                    }
+                    
+                    let info = getFileOnDiskInfo(fileURL)
+                    if info.size >= sizeThreshold {
+                        items.append(CleanableItem(
+                            name: fileURL.lastPathComponent,
+                            path: fileURL,
+                            size: info.size,
+                            category: .largeFiles,
+                            isCloudOnly: info.isCloudOnly
+                        ))
+                    }
                 }
             }
         }
