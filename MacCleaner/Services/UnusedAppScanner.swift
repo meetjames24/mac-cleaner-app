@@ -16,7 +16,14 @@ class UnusedAppScanner: Scanner {
         let now = Date()
         let calendar = Calendar.current
         
+        var appCount = 0
         while let fileURL = enumerator?.nextObject() as? URL {
+            appCount += 1
+            // Yield every 10 apps (app sizing is expensive)
+            if appCount % 10 == 0 {
+                await Task.yield()
+            }
+            
             if fileURL.pathExtension == "app" {
                 let resourceValues = try fileURL.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
                 if let modDate = resourceValues.contentModificationDate {

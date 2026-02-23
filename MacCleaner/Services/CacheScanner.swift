@@ -32,7 +32,14 @@ class CacheScanner: Scanner {
                 options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]
             )
             
+            var fileCount = 0
             while let fileURL = enumerator?.nextObject() as? URL {
+                fileCount += 1
+                // Yield every 50 files to prevent blocking
+                if fileCount % 50 == 0 {
+                    await Task.yield()
+                }
+                
                 autoreleasepool {
                     let folderName = fileURL.lastPathComponent
                     

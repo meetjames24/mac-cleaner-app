@@ -6,6 +6,7 @@ class DuplicateScanner: Scanner {
     
     // Limit concurrent file reads to prevent disk I/O thrashing
     private let maxConcurrentReads = 4
+    private let maxFilesToScan = 5000 // Limit to prevent hanging
     
     func scan() async throws -> [CleanableItem] {
         print("DuplicateScanner: Starting scan...")
@@ -17,8 +18,12 @@ class DuplicateScanner: Scanner {
         ]
         
         var filesBySize: [Int64: [URL]] = [:]
+        var totalFileCount = 0
         
         for path in searchPaths {
+            // Stop if we've scanned enough files
+            if totalFileCount >= maxFilesToScan { break }
+            
             print("DuplicateScanner: Finding files in \(path.path)")
             let enumerator = FileManager.default.enumerator(
                 at: path,
@@ -27,6 +32,16 @@ class DuplicateScanner: Scanner {
             )
             
             while let fileURL = enumerator?.nextObject() as? URL {
+                totalFileCount += 1
+                
+                // Yield every 50 files to prevent blocking
+                if totalFileCount % 50 == 0 {
+                    await Task.yield()
+                }
+                
+                // Stop if we've hit the limit
+                if totalFileCount >= maxFilesToScan { break }
+                
                 autoreleasepool {
                     let resourceValues = try? fileURL.resourceValues(forKeys: [.isDirectoryKey])
                     if let isDir = resourceValues?.isDirectory, isDir {
@@ -126,7 +141,7 @@ class DuplicateScanner: Scanner {
         return items
     }
     
-    private func calculateHash(for url: URL, byteCount: Int) -> String? {
+    private nonisolated func calculateHash(for url: URL, byteCount: Int) -> String? {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
         defer { try? handle.close() }
         

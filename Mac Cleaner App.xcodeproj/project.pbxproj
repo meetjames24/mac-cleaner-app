@@ -7,28 +7,36 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		978CE5542F1E549800607E67 /* BrowserScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5392F1E549800607E67 /* BrowserScanner.swift */; };
+		978CE5542F1E549800607E67 /* BrowserScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5392F1E549800607E67 /* BrowserScanner.swift */; platformFilters = (macos, ); };
 		978CE5552F1E549800607E67 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5492F1E549800607E67 /* MainView.swift */; };
 		978CE5562F1E549800607E67 /* SuccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE54C2F1E549800607E67 /* SuccessView.swift */; };
-		978CE5572F1E549800607E67 /* TrashScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5412F1E549800607E67 /* TrashScanner.swift */; };
-		978CE5582F1E549800607E67 /* MacCleanerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5342F1E549800607E67 /* MacCleanerApp.swift */; };
+		978CE5572F1E549800607E67 /* TrashScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5412F1E549800607E67 /* TrashScanner.swift */; platformFilters = (macos, ); };
+		978CE5582F1E549800607E67 /* MacCleanerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5342F1E549800607E67 /* MacCleanerApp.swift */; platformFilters = (macos, ); };
 		978CE5592F1E549800607E67 /* DuplicateScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53C2F1E549800607E67 /* DuplicateScanner.swift */; };
-		978CE55A2F1E549800607E67 /* FileSize.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5442F1E549800607E67 /* FileSize.swift */; };
-		978CE55B2F1E549800607E67 /* DownloadsScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53B2F1E549800607E67 /* DownloadsScanner.swift */; };
+		978CE55A2F1E549800607E67 /* FileSize.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5442F1E549800607E67 /* FileSize.swift */; platformFilters = (macos, ); };
+		978CE55B2F1E549800607E67 /* DownloadsScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53B2F1E549800607E67 /* DownloadsScanner.swift */; platformFilters = (macos, ); };
 		978CE55C2F1E549800607E67 /* MailScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53F2F1E549800607E67 /* MailScanner.swift */; };
-		978CE55D2F1E549800607E67 /* CacheScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53A2F1E549800607E67 /* CacheScanner.swift */; };
+		978CE55D2F1E549800607E67 /* CacheScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53A2F1E549800607E67 /* CacheScanner.swift */; platformFilters = (macos, ); };
 		978CE55E2F1E549800607E67 /* HelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5522F1E549800607E67 /* HelperProtocol.swift */; };
 		978CE55F2F1E549800607E67 /* ScanResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE54A2F1E549800607E67 /* ScanResultsView.swift */; };
 		978CE5602F1E549800607E67 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE54B2F1E549800607E67 /* SettingsView.swift */; };
 		978CE5612F1E549800607E67 /* ScannerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5402F1E549800607E67 /* ScannerService.swift */; };
 		978CE5622F1E549800607E67 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5482F1E549800607E67 /* DashboardView.swift */; };
 		978CE5632F1E549800607E67 /* CleanerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5462F1E549800607E67 /* CleanerViewModel.swift */; platformFilters = (macos, ); };
-		978CE5642F1E549800607E67 /* UnusedAppScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5422F1E549800607E67 /* UnusedAppScanner.swift */; };
-		978CE5652F1E549800607E67 /* LargeFileScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53E2F1E549800607E67 /* LargeFileScanner.swift */; };
-		978CE5672F1E549800607E67 /* CleanableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5362F1E549800607E67 /* CleanableItem.swift */; };
+		978CE5642F1E549800607E67 /* UnusedAppScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5422F1E549800607E67 /* UnusedAppScanner.swift */; platformFilters = (macos, ); };
+		978CE5652F1E549800607E67 /* LargeFileScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53E2F1E549800607E67 /* LargeFileScanner.swift */; platformFilters = (macos, ); };
+		978CE5672F1E549800607E67 /* CleanableItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE5362F1E549800607E67 /* CleanableItem.swift */; platformFilters = (macos, ); };
 		978CE5682F1E549800607E67 /* HelperConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978CE53D2F1E549800607E67 /* HelperConnection.swift */; };
 		978CE5692F1E549800607E67 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 978CE5512F1E549800607E67 /* README.md */; };
 		978CE56A2F1E549800607E67 /* build_and_notarize.sh in Resources */ = {isa = PBXBuildFile; fileRef = 978CE5332F1E549800607E67 /* build_and_notarize.sh */; };
+	AA0000000000000000000002 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* DesignSystem.swift */; };
+	AA0000000000000000000004 /* CategoryIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* CategoryIcons.swift */; };
+	AA0000000000000000000006 /* HeroIllustration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005 /* HeroIllustration.swift */; };
+	AA0000000000000000000008 /* AppLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000007 /* AppLogo.swift */; };
+	AA000000000000000000000A /* CleaningRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000009 /* CleaningRecord.swift */; };
+	AA000000000000000000000C /* Recommendation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000B /* Recommendation.swift */; };
+	AA000000000000000000000E /* CleaningHistoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000D /* CleaningHistoryService.swift */; };
+	AA0000000000000000000010 /* RecommendationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000F /* RecommendationEngine.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -75,6 +83,14 @@
 		978CE54F2F1E549800607E67 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		978CE5512F1E549800607E67 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		978CE5522F1E549800607E67 /* HelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperProtocol.swift; sourceTree = "<group>"; };
+	AA0000000000000000000001 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+	AA0000000000000000000003 /* CategoryIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryIcons.swift; sourceTree = "<group>"; };
+	AA0000000000000000000005 /* HeroIllustration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroIllustration.swift; sourceTree = "<group>"; };
+	AA0000000000000000000007 /* AppLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogo.swift; sourceTree = "<group>"; };
+	AA0000000000000000000009 /* CleaningRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleaningRecord.swift; sourceTree = "<group>"; };
+	AA000000000000000000000B /* Recommendation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recommendation.swift; sourceTree = "<group>"; };
+	AA000000000000000000000D /* CleaningHistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleaningHistoryService.swift; sourceTree = "<group>"; };
+	AA000000000000000000000F /* RecommendationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecommendationEngine.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -136,6 +152,8 @@
 			isa = PBXGroup;
 			children = (
 				978CE5362F1E549800607E67 /* CleanableItem.swift */,
+				AA0000000000000000000009 /* CleaningRecord.swift */,
+				AA000000000000000000000B /* Recommendation.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -152,11 +170,13 @@
 			children = (
 				978CE5392F1E549800607E67 /* BrowserScanner.swift */,
 				978CE53A2F1E549800607E67 /* CacheScanner.swift */,
+				AA000000000000000000000D /* CleaningHistoryService.swift */,
 				978CE53B2F1E549800607E67 /* DownloadsScanner.swift */,
 				978CE53C2F1E549800607E67 /* DuplicateScanner.swift */,
 				978CE53D2F1E549800607E67 /* HelperConnection.swift */,
 				978CE53E2F1E549800607E67 /* LargeFileScanner.swift */,
 				978CE53F2F1E549800607E67 /* MailScanner.swift */,
+				AA000000000000000000000F /* RecommendationEngine.swift */,
 				978CE5402F1E549800607E67 /* ScannerService.swift */,
 				978CE5412F1E549800607E67 /* TrashScanner.swift */,
 				978CE5422F1E549800607E67 /* UnusedAppScanner.swift */,
@@ -170,6 +190,24 @@
 				978CE5442F1E549800607E67 /* FileSize.swift */,
 			);
 			path = Utilities;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000011 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000001 /* DesignSystem.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000012 /* Graphics */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000007 /* AppLogo.swift */,
+				AA0000000000000000000003 /* CategoryIcons.swift */,
+				AA0000000000000000000005 /* HeroIllustration.swift */,
+			);
+			path = Graphics;
 			sourceTree = "<group>";
 		};
 		978CE5472F1E549800607E67 /* ViewModels */ = {
@@ -196,9 +234,11 @@
 			isa = PBXGroup;
 			children = (
 				978CE5352F1E549800607E67 /* App */,
+				AA0000000000000000000012 /* Graphics */,
 				978CE5372F1E549800607E67 /* Models */,
 				978CE5382F1E549800607E67 /* Resources */,
 				978CE5432F1E549800607E67 /* Services */,
+				AA0000000000000000000011 /* Theme */,
 				978CE5452F1E549800607E67 /* Utilities */,
 				978CE5472F1E549800607E67 /* ViewModels */,
 				978CE54D2F1E549800607E67 /* Views */,
@@ -359,26 +399,34 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA0000000000000000000008 /* AppLogo.swift in Sources */,
 				978CE5542F1E549800607E67 /* BrowserScanner.swift in Sources */,
-				978CE5552F1E549800607E67 /* MainView.swift in Sources */,
-				978CE5562F1E549800607E67 /* SuccessView.swift in Sources */,
-				978CE5572F1E549800607E67 /* TrashScanner.swift in Sources */,
-				978CE5582F1E549800607E67 /* MacCleanerApp.swift in Sources */,
+				978CE55D2F1E549800607E67 /* CacheScanner.swift in Sources */,
+				AA0000000000000000000004 /* CategoryIcons.swift in Sources */,
+				978CE5672F1E549800607E67 /* CleanableItem.swift in Sources */,
+				978CE5632F1E549800607E67 /* CleanerViewModel.swift in Sources */,
+				AA000000000000000000000E /* CleaningHistoryService.swift in Sources */,
+				AA000000000000000000000A /* CleaningRecord.swift in Sources */,
+				978CE5622F1E549800607E67 /* DashboardView.swift in Sources */,
+				AA0000000000000000000002 /* DesignSystem.swift in Sources */,
+				978CE55B2F1E549800607E67 /* DownloadsScanner.swift in Sources */,
 				978CE5592F1E549800607E67 /* DuplicateScanner.swift in Sources */,
 				978CE55A2F1E549800607E67 /* FileSize.swift in Sources */,
-				978CE55B2F1E549800607E67 /* DownloadsScanner.swift in Sources */,
-				978CE55C2F1E549800607E67 /* MailScanner.swift in Sources */,
-				978CE55D2F1E549800607E67 /* CacheScanner.swift in Sources */,
-				978CE55E2F1E549800607E67 /* HelperProtocol.swift in Sources */,
-				978CE55F2F1E549800607E67 /* ScanResultsView.swift in Sources */,
-				978CE5602F1E549800607E67 /* SettingsView.swift in Sources */,
-				978CE5612F1E549800607E67 /* ScannerService.swift in Sources */,
-				978CE5622F1E549800607E67 /* DashboardView.swift in Sources */,
-				978CE5632F1E549800607E67 /* CleanerViewModel.swift in Sources */,
-				978CE5642F1E549800607E67 /* UnusedAppScanner.swift in Sources */,
-				978CE5652F1E549800607E67 /* LargeFileScanner.swift in Sources */,
-				978CE5672F1E549800607E67 /* CleanableItem.swift in Sources */,
 				978CE5682F1E549800607E67 /* HelperConnection.swift in Sources */,
+				978CE55E2F1E549800607E67 /* HelperProtocol.swift in Sources */,
+				AA0000000000000000000006 /* HeroIllustration.swift in Sources */,
+				978CE5652F1E549800607E67 /* LargeFileScanner.swift in Sources */,
+				978CE5582F1E549800607E67 /* MacCleanerApp.swift in Sources */,
+				978CE55C2F1E549800607E67 /* MailScanner.swift in Sources */,
+				978CE5552F1E549800607E67 /* MainView.swift in Sources */,
+				AA000000000000000000000C /* Recommendation.swift in Sources */,
+				AA0000000000000000000010 /* RecommendationEngine.swift in Sources */,
+				978CE55F2F1E549800607E67 /* ScanResultsView.swift in Sources */,
+				978CE5612F1E549800607E67 /* ScannerService.swift in Sources */,
+				978CE5602F1E549800607E67 /* SettingsView.swift in Sources */,
+				978CE5562F1E549800607E67 /* SuccessView.swift in Sources */,
+				978CE5572F1E549800607E67 /* TrashScanner.swift in Sources */,
+				978CE5642F1E549800607E67 /* UnusedAppScanner.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

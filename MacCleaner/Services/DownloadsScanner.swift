@@ -19,7 +19,14 @@ class DownloadsScanner: Scanner {
             options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants]
         )
         
+        var fileCount = 0
         while let fileURL = enumerator?.nextObject() as? URL {
+            fileCount += 1
+            // Yield every 50 files to prevent blocking
+            if fileCount % 50 == 0 {
+                await Task.yield()
+            }
+            
             autoreleasepool {
                 let resourceValues = try? fileURL.resourceValues(forKeys: [.contentModificationDateKey, .isDirectoryKey])
                 if let modDate = resourceValues?.contentModificationDate {

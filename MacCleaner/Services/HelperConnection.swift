@@ -52,11 +52,16 @@ class HelperConnection: ObservableObject {
             return
         }
         
-        var item = AuthorizationItem(name: kSMRightBlessPrivilegedHelper, valueLength: 0, value: nil, flags: 0)
-        var rights = AuthorizationRights(count: 1, items: &item)
-        let flags: AuthorizationFlags = [.interactionAllowed, .extendRights, .preAuthorize]
+        // Use withCString to ensure the pointer outlives the call
+        let authFlags: AuthorizationFlags = [.interactionAllowed, .extendRights, .preAuthorize]
         
-        status = AuthorizationCopyRights(authRef!, &rights, nil, flags, nil)
+        status = kSMRightBlessPrivilegedHelper.withCString { cString in
+            var item = AuthorizationItem(name: cString, valueLength: 0, value: nil, flags: 0)
+            return withUnsafeMutablePointer(to: &item) { itemPtr in
+                var rights = AuthorizationRights(count: 1, items: itemPtr)
+                return AuthorizationCopyRights(authRef!, &rights, nil, authFlags, nil)
+            }
+        }
         
         guard status == errAuthorizationSuccess else {
             errorMessage = "Failed to get authorization rights (\(status))"

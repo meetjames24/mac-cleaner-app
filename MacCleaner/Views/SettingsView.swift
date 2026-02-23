@@ -3,26 +3,23 @@ import SwiftUI
 struct SettingsSection<Content: View>: View {
     let title: String
     let content: () -> Content
-    
+
     init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
         self.title = title
         self.content = content
     }
-    
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignSystem.Spacing.sm) {
             Text(title.uppercased())
                 .font(.system(size: 11, weight: .bold))
                 .foregroundColor(.secondary)
                 .tracking(1)
-            
+
             VStack(spacing: 0) {
                 content()
             }
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.ultraThinMaterial)
-            )
+            .glassCard(cornerRadius: DesignSystem.Radius.medium)
         }
     }
 }
@@ -33,7 +30,7 @@ struct SettingsRow<Trailing: View>: View {
     let title: String
     let subtitle: String?
     let trailing: () -> Trailing
-    
+
     init(
         icon: String,
         iconColor: Color = .blue,
@@ -47,36 +44,36 @@ struct SettingsRow<Trailing: View>: View {
         self.subtitle = subtitle
         self.trailing = trailing
     }
-    
+
     var body: some View {
         HStack(spacing: 14) {
             ZStack {
-                RoundedRectangle(cornerRadius: 6)
+                RoundedRectangle(cornerRadius: DesignSystem.Radius.small)
                     .fill(iconColor.opacity(0.15))
                     .frame(width: 28, height: 28)
-                
+
                 Image(systemName: icon)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(iconColor)
             }
-            
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 13, weight: .medium))
-                
+
                 if let subtitle = subtitle {
                     Text(subtitle)
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                 }
             }
-            
+
             Spacer()
-            
+
             trailing()
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.vertical, DesignSystem.Spacing.sm)
     }
 }
 
@@ -86,7 +83,7 @@ struct SettingsToggleRow: View {
     let title: String
     let subtitle: String?
     @Binding var isOn: Bool
-    
+
     var body: some View {
         SettingsRow(icon: icon, iconColor: iconColor, title: title, subtitle: subtitle) {
             Toggle("", isOn: $isOn)
@@ -98,23 +95,23 @@ struct SettingsToggleRow: View {
 
 struct HelperStatusCard: View {
     @ObservedObject var helper = HelperConnection.shared
-    
+
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: DesignSystem.Spacing.md) {
             ZStack {
                 Circle()
                     .fill(helper.isInstalled ? Color.green.opacity(0.15) : Color.orange.opacity(0.15))
                     .frame(width: 44, height: 44)
-                
+
                 Image(systemName: helper.isInstalled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
                     .font(.system(size: 20))
                     .foregroundColor(helper.isInstalled ? .green : .orange)
             }
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 Text("Privileged Helper")
                     .font(.system(size: 14, weight: .semibold))
-                
+
                 if let error = helper.errorMessage {
                     Text(error)
                         .font(.system(size: 12))
@@ -125,9 +122,9 @@ struct HelperStatusCard: View {
                         .foregroundColor(.secondary)
                 }
             }
-            
+
             Spacer()
-            
+
             Button(action: { helper.install() }) {
                 Group {
                     if helper.isInstalling {
@@ -139,26 +136,23 @@ struct HelperStatusCard: View {
                     }
                 }
                 .foregroundColor(helper.isInstalled ? .primary : .white)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, DesignSystem.Spacing.md)
+                .padding(.vertical, DesignSystem.Spacing.xs)
                 .background(
-                    RoundedRectangle(cornerRadius: 6)
+                    RoundedRectangle(cornerRadius: DesignSystem.Radius.small)
                         .fill(helper.isInstalled ? Color.primary.opacity(0.1) : Color.blue)
                 )
             }
             .buttonStyle(.plain)
             .disabled(helper.isInstalling)
         }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.ultraThinMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(
-                            helper.isInstalled ? Color.green.opacity(0.3) : Color.orange.opacity(0.3),
-                            lineWidth: 1
-                        )
+        .padding(DesignSystem.Spacing.md)
+        .glassCard(cornerRadius: DesignSystem.Radius.medium)
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignSystem.Radius.medium)
+                .strokeBorder(
+                    helper.isInstalled ? Color.green.opacity(0.3) : Color.orange.opacity(0.3),
+                    lineWidth: 1
                 )
         )
         .onAppear {
@@ -173,16 +167,16 @@ struct SettingsView: View {
     @State private var autoScan = true
     @State private var ignoreSystemFiles = true
     @State private var shareUsageData = false
-    
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: DesignSystem.Spacing.lg) {
                 Text("Settings")
                     .font(.system(size: 28, weight: .bold))
-                
+
                 // Helper status
                 HelperStatusCard()
-                
+
                 // General settings
                 SettingsSection("General") {
                     SettingsToggleRow(
@@ -192,9 +186,9 @@ struct SettingsView: View {
                         subtitle: "Start Mac Cleaner when you log in",
                         isOn: $launchAtLogin
                     )
-                    
+
                     Divider().padding(.leading, 56)
-                    
+
                     SettingsToggleRow(
                         icon: "calendar.badge.clock",
                         iconColor: .blue,
@@ -202,9 +196,9 @@ struct SettingsView: View {
                         subtitle: "Automatically scan for junk files",
                         isOn: $autoScan
                     )
-                    
+
                     Divider().padding(.leading, 56)
-                    
+
                     SettingsToggleRow(
                         icon: "lock.shield",
                         iconColor: .purple,
@@ -213,7 +207,7 @@ struct SettingsView: View {
                         isOn: $ignoreSystemFiles
                     )
                 }
-                
+
                 // Scanning preferences
                 SettingsSection("Scanning") {
                     SettingsRow(
@@ -226,9 +220,9 @@ struct SettingsView: View {
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.secondary)
                     }
-                    
+
                     Divider().padding(.leading, 56)
-                    
+
                     SettingsRow(
                         icon: "clock.arrow.circlepath",
                         iconColor: .teal,
@@ -239,9 +233,9 @@ struct SettingsView: View {
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.secondary)
                     }
-                    
+
                     Divider().padding(.leading, 56)
-                    
+
                     SettingsToggleRow(
                         icon: "doc.on.doc",
                         iconColor: .blue,
@@ -250,7 +244,7 @@ struct SettingsView: View {
                         isOn: $enableDuplicateScanning
                     )
                 }
-                
+
                 // Privacy
                 SettingsSection("Privacy") {
                     SettingsToggleRow(
@@ -261,7 +255,7 @@ struct SettingsView: View {
                         isOn: $shareUsageData
                     )
                 }
-                
+
                 // About
                 SettingsSection("About") {
                     SettingsRow(
@@ -274,9 +268,9 @@ struct SettingsView: View {
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.secondary)
                     }
-                    
+
                     Divider().padding(.leading, 56)
-                    
+
                     SettingsRow(
                         icon: "doc.text",
                         iconColor: .gray,
@@ -294,10 +288,10 @@ struct SettingsView: View {
                             )
                     }
                 }
-                
+
                 Spacer(minLength: 40)
             }
-            .padding(32)
+            .padding(DesignSystem.Spacing.xl)
         }
         .background(Color(nsColor: .windowBackgroundColor))
         .navigationTitle("Settings")

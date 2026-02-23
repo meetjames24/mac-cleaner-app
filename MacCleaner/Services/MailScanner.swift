@@ -24,7 +24,14 @@ class MailScanner: Scanner {
         var attachmentsFolders: [URL] = []
         print("MailScanner: Locating attachment directories...")
         
+        var searchCount = 0
         while let fileURL = enumerator?.nextObject() as? URL {
+            searchCount += 1
+            // Yield every 100 files during folder search
+            if searchCount % 100 == 0 {
+                await Task.yield()
+            }
+            
             if fileURL.lastPathComponent == "Attachments" {
                 attachmentsFolders.append(fileURL)
                 enumerator?.skipDescendants() // We found the folder, no need to look inside it yet
@@ -42,6 +49,12 @@ class MailScanner: Scanner {
             
             var count = 0
             while let fileURL = folderEnumerator?.nextObject() as? URL {
+                count += 1
+                // Yield every 50 files to prevent blocking
+                if count % 50 == 0 {
+                    await Task.yield()
+                }
+                
                 autoreleasepool {
                     let resourceValues = try? fileURL.resourceValues(forKeys: [.fileSizeKey, .isDirectoryKey])
                     if let isDir = resourceValues?.isDirectory, isDir {
@@ -57,7 +70,6 @@ class MailScanner: Scanner {
                             category: .mail,
                             isCloudOnly: info.isCloudOnly
                         ))
-                        count += 1
                     }
                 }
                 

@@ -4,8 +4,21 @@ import AppKit
 struct CleanableItemRow: View {
     let item: CleanableItem
     let isSelected: Bool
+    let rowIndex: Int
     let onToggle: () -> Void
-    
+
+    private var sizeColor: Color {
+        let oneGB: Int64 = 1_073_741_824
+        let hundredMB: Int64 = 104_857_600
+        if item.size >= oneGB {
+            return .red
+        } else if item.size >= hundredMB {
+            return .orange
+        } else {
+            return .green
+        }
+    }
+
     var body: some View {
         HStack(spacing: 16) {
             // Checkbox
@@ -18,7 +31,7 @@ struct CleanableItemRow: View {
                             RoundedRectangle(cornerRadius: 5)
                                 .strokeBorder(isSelected ? Color.blue : Color.primary.opacity(0.3), lineWidth: 1.5)
                         )
-                    
+
                     if isSelected {
                         Image(systemName: "checkmark")
                             .font(.system(size: 11, weight: .bold))
@@ -27,25 +40,25 @@ struct CleanableItemRow: View {
                 }
             }
             .buttonStyle(.plain)
-            
+
             // Icon
             ZStack {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(Color.primary.opacity(0.05))
                     .frame(width: 36, height: 36)
-                
+
                 Image(systemName: item.category.iconName)
                     .font(.system(size: 16))
                     .foregroundColor(.secondary)
             }
-            
+
             // File info
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(item.name)
                         .font(.system(size: 13, weight: .medium))
                         .lineLimit(1)
-                    
+
                     if item.isCloudOnly {
                         Image(systemName: "icloud")
                             .font(.system(size: 10))
@@ -53,22 +66,22 @@ struct CleanableItemRow: View {
                             .help("Cloud-only file (not taking up space)")
                     }
                 }
-                
+
                 Text(item.path.path)
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            
+
             Spacer()
-            
-            // Size
+
+            // Size (color-coded)
             Text(FileSizeFormatter.format(item.size))
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(.secondary)
-            
-            // Show in Finder button
+                .foregroundColor(sizeColor)
+
+            // Show in Finder button (icon-only)
             Button(action: {
                 NSWorkspace.shared.selectFile(item.path.path, inFileViewerRootedAtPath: item.path.deletingLastPathComponent().path)
             }) {
@@ -88,7 +101,11 @@ struct CleanableItemRow: View {
         .padding(.vertical, 12)
         .background(
             RoundedRectangle(cornerRadius: 10)
-                .fill(isSelected ? Color.blue.opacity(0.08) : Color.clear)
+                .fill(
+                    isSelected
+                        ? Color.blue.opacity(0.08)
+                        : (rowIndex % 2 == 0 ? Color.primary.opacity(0.02) : Color.clear)
+                )
         )
     }
 }
@@ -99,42 +116,22 @@ struct CategoryHeader: View {
     let itemCount: Int
     let allSelected: Bool
     let onToggleAll: () -> Void
-    
+
     var body: some View {
         HStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.blue.opacity(0.2), Color.cyan.opacity(0.15)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 44, height: 44)
-                
-                Image(systemName: category.iconName)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [.blue, .cyan],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            }
-            
+            CategoryIcon(category: category, size: 44)
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(category.rawValue)
                     .font(.system(size: 18, weight: .semibold))
-                
+
                 Text("\(itemCount) items")
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
             }
-            
+
             Spacer()
-            
+
             VStack(alignment: .trailing, spacing: 2) {
                 Text(FileSizeFormatter.format(totalSize))
                     .font(.system(size: 20, weight: .bold, design: .rounded))
@@ -145,7 +142,7 @@ struct CategoryHeader: View {
                             endPoint: .trailing
                         )
                     )
-                
+
                 Button(action: onToggleAll) {
                     Text(allSelected ? "Deselect All" : "Select All")
                         .font(.system(size: 11, weight: .medium))
@@ -165,29 +162,29 @@ struct CategoryHeader: View {
 struct EmptyStateView: View {
     let category: CleanerCategory
     let onScan: () -> Void
-    
+
     var body: some View {
         VStack(spacing: 20) {
             ZStack {
                 Circle()
                     .fill(Color.primary.opacity(0.05))
                     .frame(width: 80, height: 80)
-                
+
                 Image(systemName: category.iconName)
                     .font(.system(size: 32))
                     .foregroundColor(.secondary)
             }
-            
+
             VStack(spacing: 8) {
                 Text("No items found")
                     .font(.system(size: 16, weight: .semibold))
-                
+
                 Text("Run a scan to find \(category.rawValue.lowercased()) to clean up.")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
-            
+
             Button(action: onScan) {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
@@ -212,11 +209,11 @@ struct EmptyStateView: View {
 struct ScanResultsView: View {
     @EnvironmentObject var viewModel: CleanerViewModel
     let category: CleanerCategory
-    
+
     // Pagination state
     @State private var displayLimit: Int = 100
     private let pageSize: Int = 100
-    
+
     var body: some View {
         // Cache lookups once per body evaluation
         let result = viewModel.scanResults[category]
@@ -224,14 +221,14 @@ struct ScanResultsView: View {
         let totalSize = result?.totalSize ?? 0
         let selectedIDs = viewModel.selectedIDs[category] ?? []
         let selectedSize = viewModel.selectedSizes[category] ?? 0
-        
+
         // Compute displayed items efficiently
         let displayedItems: [CleanableItem] = {
             guard let items = result?.items else { return [] }
             return Array(items.prefix(displayLimit))
         }()
         let hasMoreItems = itemCount > displayLimit
-        
+
         return ZStack {
             VStack(spacing: 0) {
                 if let result = result, !result.items.isEmpty {
@@ -246,25 +243,26 @@ struct ScanResultsView: View {
                                     viewModel.toggleAll(for: category)
                                 }
                             )
-                            
+
                             VStack(spacing: 4) {
                                 LazyVStack(spacing: 0) {
-                                    ForEach(displayedItems) { item in
+                                    ForEach(Array(displayedItems.enumerated()), id: \.element.id) { index, item in
                                         CleanableItemRow(
                                             item: item,
                                             isSelected: selectedIDs.contains(item.id),
+                                            rowIndex: index,
                                             onToggle: {
                                                 viewModel.toggleSelection(for: item)
                                             }
                                         )
-                                        
+
                                         if item.id != displayedItems.last?.id {
                                             Divider()
                                                 .padding(.leading, 72)
                                                 .opacity(0.3)
                                         }
                                     }
-                                    
+
                                     // Load more button
                                     if hasMoreItems {
                                         Button(action: {
@@ -293,7 +291,7 @@ struct ScanResultsView: View {
                         }
                         .padding(24)
                     }
-                    
+
                     // Bottom action bar
                     if !selectedIDs.isEmpty {
                         HStack {
@@ -310,9 +308,9 @@ struct ScanResultsView: View {
                                         )
                                     )
                             }
-                            
+
                             Spacer()
-                            
+
                             Button(action: {
                                 Task {
                                     await viewModel.cleanSelected(category: category)
@@ -340,11 +338,7 @@ struct ScanResultsView: View {
                             .disabled(viewModel.isCleaning)
                         }
                         .padding(20)
-                        .background(
-                            Rectangle()
-                                .fill(.ultraThinMaterial)
-                                .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: -5)
-                        )
+                        .glassCard(cornerRadius: 0)
                     }
                 } else {
                     EmptyStateView(category: category) {
@@ -353,13 +347,13 @@ struct ScanResultsView: View {
                 }
             }
             .blur(radius: viewModel.isCleaningFinished ? 20 : 0)
-            
+
             if viewModel.isCleaningFinished {
                 Color.black.opacity(0.2)
                     .edgesIgnoringSafeArea(.all)
-                
+
                 ConfettiView()
-                
+
                 SuccessView(cleanedSize: viewModel.lastCleanedSize) {
                     viewModel.resetFinishedState()
                 }

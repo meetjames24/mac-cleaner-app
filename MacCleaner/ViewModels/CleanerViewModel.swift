@@ -13,7 +13,13 @@ class CleanerViewModel: ObservableObject {
     // Track selections and sizes in a separate dictionary to avoid filtering large arrays
     @Published var selectedIDs: [CleanerCategory: Set<UUID>] = [:]
     @Published var selectedSizes: [CleanerCategory: Int64] = [:]
-    
+    @Published var recommendations: [Recommendation] = []
+    @Published var cleaningHistory: [CleaningRecord] = []
+
+    init() {
+        cleaningHistory = CleaningHistoryService.shared.recentRecords
+    }
+
     private var scanners: [Scanner] {
         var allScanners: [Scanner] = [
             CacheScanner(),
@@ -83,19 +89,24 @@ class CleanerViewModel: ObservableObject {
         let totalScanners = Double(scannersToRun.count)
         var completedCount = 0.0
         
-        // Run all scanners in parallel using TaskGroup
+        // Run all scanners in parallel using Task.detached to avoid blocking the cooperative pool
         await withTaskGroup(of: (CleanerCategory, [CleanableItem], Set<UUID>, Int64)?.self) { group in
             for scanner in scannersToRun {
-                group.addTask(priority: .userInitiated) {
-                    do {
-                        let items = try await scanner.scan()
-                        let ids = Set(items.map { $0.id })
-                        let totalSize = items.reduce(0) { $0 + $1.size }
-                        return (scanner.category, items, ids, totalSize)
-                    } catch {
-                        print("Error scanning \(scanner.category): \(error)")
-                        return nil
-                    }
+                // Capture category before entering the task to avoid actor isolation issues
+                let scannerCategory = scanner.category
+                group.addTask {
+                    // Use Task.detached to run I/O work on a separate executor
+                    return await Task.detached(priority: .userInitiated) {
+                        do {
+                            let items = try await scanner.scan()
+                            let ids = Set(items.map { $0.id })
+                            let totalSize = items.reduce(0) { $0 + $1.size }
+                            return (scannerCategory, items, ids, totalSize)
+                        } catch {
+                            print("Error scanning \(scannerCategory): \(error)")
+                            return nil
+                        }
+                    }.value
                 }
             }
             
@@ -107,16 +118,12 @@ class CleanerViewModel: ObservableObject {
                     completedCount += 1.0
                     let newProgress = completedCount / totalScanners
                     
-                    // Update progress and results on the main actor
-                    // We use Task { @MainActor in ... } to ensure we don't block the collection loop
-                    // if the UI is busy.
-                    Task { @MainActor in
-                        withAnimation(.easeInOut) {
-                            self.scanProgress = newProgress
-                            self.scanResults[category] = scanResult
-                            self.selectedIDs[category] = ids
-                            self.selectedSizes[category] = totalSize
-                        }
+                    // Update UI on main actor
+                    withAnimation(.easeInOut) {
+                        self.scanProgress = newProgress
+                        self.scanResults[category] = scanResult
+                        self.selectedIDs[category] = ids
+                        self.selectedSizes[category] = totalSize
                     }
                     
                     print("Completed scan for: \(category.rawValue) - found \(items.count) items")
@@ -126,6 +133,7 @@ class CleanerViewModel: ObservableObject {
         
         isScanning = false
         currentScanningCategory = nil
+        recommendations = RecommendationEngine.generate(from: scanResults)
     }
     
     @MainActor
@@ -161,6 +169,19 @@ class CleanerViewModel: ObservableObject {
         }
         
         lastCleanedSize = cleanedAmount
+
+        if cleanedAmount > 0 {
+            var categorySizes: [CleanerCategory: Int64] = [:]
+            for cat in categoriesToClean {
+                if let size = selectedSizes[cat], size > 0 {
+                    categorySizes[cat] = size
+                }
+            }
+            let record = CleaningRecord(totalCleaned: cleanedAmount, categorySizes: categorySizes)
+            CleaningHistoryService.shared.addRecord(record)
+            cleaningHistory = CleaningHistoryService.shared.recentRecords
+        }
+
         isCleaning = false
         
         if cleanedAmount > 0 {
