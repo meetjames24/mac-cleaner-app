@@ -17,13 +17,13 @@ class HelperConnection: ObservableObject {
     }
     
     func checkIfInstalled() {
-        let helperURL = URL(fileURLWithPath: "/Library/PrivilegedHelperTools/com.meetjames.MacCleanerHelper")
+        let helperURL = URL(fileURLWithPath: "/Library/PrivilegedHelperTools/com.example.MacCleanerHelper")
         isInstalled = FileManager.default.fileExists(atPath: helperURL.path)
     }
     
     func connect() -> HelperProtocol? {
         if connection == nil {
-            connection = NSXPCConnection(machServiceName: "com.meetjames.MacCleanerHelper", options: .privileged)
+            connection = NSXPCConnection(machServiceName: "com.example.MacCleanerHelper", options: .privileged)
             connection?.remoteObjectInterface = NSXPCInterface(with: HelperProtocol.self)
             
             connection?.interruptionHandler = { [weak self] in
@@ -70,7 +70,7 @@ class HelperConnection: ObservableObject {
         }
         
         var error: Unmanaged<CFError>?
-        if SMJobBless(kSMDomainSystemLaunchd, "com.meetjames.MacCleanerHelper" as CFString, authRef, &error) {
+        if SMJobBless(kSMDomainSystemLaunchd, "com.example.MacCleanerHelper" as CFString, authRef, &error) {
             print("Successfully installed privileged helper")
             DispatchQueue.main.async {
                 self.isInstalled = true

@@ -42,7 +42,7 @@ class ServiceDelegate: NSObject, NSXPCListenerDelegate {
 }
 
 let delegate = ServiceDelegate()
-let listener = NSXPCListener(machServiceName: "com.meetjames.MacCleanerHelper")
+let listener = NSXPCListener(machServiceName: "com.example.MacCleanerHelper")
 listener.delegate = delegate
 listener.resume()
 RunLoop.main.run()
